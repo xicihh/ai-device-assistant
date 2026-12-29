@@ -1,0 +1,9 @@
+.env
+.env.*
+
+# 后端
+
+
+# 前端
+node_modules
+/dist
