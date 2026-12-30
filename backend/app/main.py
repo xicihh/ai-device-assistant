@@ -1,7 +1,10 @@
+import json
+
 from app.api.mock_data import alert_db, device_db, get_report
 from app.llm.chat import chat_with_function
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sse_starlette.sse import EventSourceResponse
 
 app = FastAPI(title="设备智能问答助手")
 
@@ -51,6 +54,29 @@ async def startup():
     from app.rag.rag_engine import init_rag
 
     await init_rag()
+
+
+@app.get("/api/chat/stream")
+async def chat_stream(query: str):
+    result = await chat_with_function(query)
+    answer = result["answer"]
+
+    async def event_generator():
+        # 逐字流式输出
+        for char in answer:
+            yield json.dumps({"content": char, "done": False}, ensure_ascii=False)
+        # 结束标记 + 附加信息
+        yield json.dumps(
+            {
+                "content": "",
+                "done": True,
+                "sources": result.get("sources", []),
+                "verify_pass": result.get("verify_pass", True),
+            },
+            ensure_ascii=False,
+        )
+
+    return EventSourceResponse(event_generator())
 
 
 if __name__ == "__main__":

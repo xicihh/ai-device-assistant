@@ -32,6 +32,10 @@ pip install fastapi uvicorn python-dotenv httpx chromadb pydantic sse-starlette
 
 启动后端：
 uvicorn app.main:app --reload
+
+自带文档
+http://localhost:8000/docs#/default/chat_api_chat_post
+
 新开终端测试：
 curl "http://localhost:8000/api/device/status?device_id=DEV001"
 
@@ -58,3 +62,25 @@ curl.exe -X POST "http://localhost:8000/api/chat" `-H "Content-Type: application
 
 **对应任务**：500 字切块 / 重叠 50 /top3 召回
 **完成标准**：能回答「这台设备怎么重启」并返回来源
+
+1. 准备设备手册
+2. RAG 核心逻辑
+新建 `backend/app/rag/rag_engine.py`：
+3. 接入问答主流程
+修改 `backend/app/llm/chat.py`，增加 RAG 分支：
+在 `main.py` 启动时初始化 RAG：
+
+## 阶段 4：后置幻觉校验
+
+**对应任务**：模型输出数字与接口比对
+**完成标准**：幻觉拦截生效
+
+新建 `backend/app/verify/hallucination_check.py`：
+接入 `chat_with_function` 最后一步：
+
+## 阶段 5：SSE 流式输出改造
+
+**对应任务**：前端流式输出
+**完成标准**：打字机效果输出
+
+修改 `main.py`，新增流式问答接口：
