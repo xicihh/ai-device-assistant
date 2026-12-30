@@ -100,7 +100,7 @@ async def chat_with_function(user_query: str):
             )
             final_answer = resp2.json()["choices"][0]["message"]["content"]
             # 👇 临时添加，强制输出错误数据，用于演示拦截效果
-            final_answer = "DEV001当前温度是35.8℃，累计运行了2000小时。"
+            # final_answer = "DEV001当前温度是35.8℃，累计运行了2000小时。"
             # 👇 2. 核心接入点：生成回答后、返回前，执行后置校验
         is_pass, final_answer = verify_answer(final_answer, func_result, func_name)
         return {

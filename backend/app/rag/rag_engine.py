@@ -24,6 +24,7 @@ async def get_embedding(text: str):
         # 增加调试
         # print("status_code:", resp.status_code)
         # print("raw response:", resp.text)
+        resp.raise_for_status()
         resp_json = resp.json()
         return resp_json["data"]["embedding"]
 
