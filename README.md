@@ -53,3 +53,8 @@ curl "http://localhost:8000/api/device/status?device_id=DEV001"
 在 `backend/app/main.py` 追加：
 
 curl.exe -X POST "http://localhost:8000/api/chat" `-H "Content-Type: application/json" `-d '{"query":"DEV001现在状态怎么样，温度多少"}'
+
+## 阶段 3：最小版 RAG 实现
+
+**对应任务**：500 字切块 / 重叠 50 /top3 召回
+**完成标准**：能回答「这台设备怎么重启」并返回来源
