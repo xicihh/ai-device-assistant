@@ -4,6 +4,7 @@ import os
 import httpx
 from app.api.mock_data import alert_db, device_db, get_report
 from app.llm.functions import tool_functions
+from app.rag.rag_engine import init_rag, retrieve
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -27,6 +28,32 @@ func_map = {
 
 
 async def chat_with_function(user_query: str):
+    # 先判断是否是运维手册类问题（简单关键词判断，最小版够用）
+    manual_keywords = ["重启", "怎么操作", "步骤", "巡检", "故障处理", "说明书", "手册"]
+    is_manual_query = any(k in user_query for k in manual_keywords)
+
+    if is_manual_query:
+        docs = await retrieve(user_query)
+        context = "\n".join([d["content"] for d in docs])
+        prompt = f"""请基于以下参考资料回答用户问题，回答末尾标注引用来源。
+参考资料：
+{context}
+用户问题：{user_query}"""
+
+        headers = {
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json",
+        }
+        payload = {"model": MODEL, "messages": [{"role": "user", "content": prompt}]}
+        async with httpx.AsyncClient(timeout=60) as client:
+            resp = await client.post(
+                f"{BASE_URL}/chat/completions", headers=headers, json=payload
+            )
+            answer = resp.json()["choices"][0]["message"]["content"]
+        return {"answer": answer, "function_called": None, "sources": docs}
+
+    # 否则走 Function Calling 流程
+    # ... 原有函数调用逻辑保持不变
     headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
     messages = [{"role": "user", "content": user_query}]
 

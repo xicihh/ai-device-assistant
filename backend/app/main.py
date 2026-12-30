@@ -40,13 +40,20 @@ def timeslot_report(start_time: str, end_time: str, region: str | None = None):
     return {"code": 200, "data": data}
 
 
-if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run(app, host="0.0.0.0", port=8000)
-
-
 @app.post("/api/chat")
 async def chat(query: str):
     result = await chat_with_function(query)
     return result
+
+
+@app.on_event("startup")
+async def startup():
+    from app.rag.rag_engine import init_rag
+
+    await init_rag()
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0", port=8000)
