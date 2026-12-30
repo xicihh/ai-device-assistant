@@ -105,6 +105,11 @@ npm create vite@latest frontend -- --template vue
 cd frontend
 npm install element-plus axios
 
+## 阶段 7：Docker + 公网部署
+
+**对应任务**：Docker + 公网部署、录屏
+**完成标准**：有公网访问链接
+
 **AI 设备智能运维助手 | 全栈个人项目**
 
 - 基于 FastAPI 与 Function Calling 实现设备状态、区域告警、时段简报 3 类场景自然语言查询，参数提取准确率 90%+

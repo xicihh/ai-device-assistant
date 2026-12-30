@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 from app.api.mock_data import alert_db, device_db, get_report
@@ -62,9 +63,18 @@ async def chat_stream(query: str):
     answer = result["answer"]
 
     async def event_generator():
-        # 逐字流式输出
+        # 逐字输出，加延时模拟打字机效果
         for char in answer:
-            yield json.dumps({"content": char, "done": False}, ensure_ascii=False)
+            yield json.dumps(
+                {
+                    "content": char,
+                    "done": False,
+                    "sources": [],
+                    "verify_pass": result.get("verify_pass", True),
+                },
+                ensure_ascii=False,
+            )
+            await asyncio.sleep(0.03)  # 关键：每个字间隔30ms，数字越大越慢
         # 结束标记 + 附加信息
         yield json.dumps(
             {
@@ -76,7 +86,7 @@ async def chat_stream(query: str):
             ensure_ascii=False,
         )
 
-    return EventSourceResponse(event_generator())
+    return EventSourceResponse(event_generator(), media_type="text/event-stream")
 
 
 if __name__ == "__main__":
